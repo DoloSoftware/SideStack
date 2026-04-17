@@ -1,0 +1,6 @@
+@SideStack_HostAddress = http://localhost:5028
+
+GET {{SideStack_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

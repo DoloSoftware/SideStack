@@ -1,0 +1,23 @@
+{
+  "scenarioId": "openapi20-report-sync-override",
+  "normalization": {
+    "logicalOperationId": "SyncReport",
+    "sourceRoutes": [
+      "/reports/sync"
+    ],
+    "method": "POST",
+    "responseDto": "SyncReportResponse"
+  },
+  "compatibility": {
+    "outcome": "obvious-near-match",
+    "matchedTargetOperationId": "Reports_Sync",
+    "obviousMappings": [
+      "include_archived -> historyMode",
+      "payload_name -> displayLabel",
+      "order_total -> grandTotal"
+    ],
+    "warnings": [
+      "This scenario requires an explicit override configuration to bind non-obvious names."
+    ]
+  }
+}

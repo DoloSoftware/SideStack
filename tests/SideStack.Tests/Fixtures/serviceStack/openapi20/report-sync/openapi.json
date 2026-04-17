@@ -1,0 +1,86 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Report sync",
+    "version": "1.0"
+  },
+  "basePath": "/",
+  "paths": {
+    "/reports/sync": {
+      "post": {
+        "operationId": "SyncReport",
+        "parameters": [
+          {
+            "name": "include_archived",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "request",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SyncReportRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Report synced",
+            "schema": {
+              "$ref": "#/definitions/SyncReportResponse"
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "SyncReportRequest": {
+      "type": "object",
+      "properties": {
+        "payload_name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "payload_name"
+      ]
+    },
+    "SyncReportResponse": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "#/definitions/SyncReportResult"
+        },
+        "responseStatus": {
+          "$ref": "#/definitions/ResponseStatus"
+        }
+      }
+    },
+    "SyncReportResult": {
+      "type": "object",
+      "properties": {
+        "order_total": {
+          "type": "number",
+          "format": "double"
+        }
+      }
+    },
+    "ResponseStatus": {
+      "type": "object",
+      "properties": {
+        "errorCode": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

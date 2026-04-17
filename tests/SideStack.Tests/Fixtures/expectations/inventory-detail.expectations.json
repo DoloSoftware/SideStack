@@ -1,0 +1,21 @@
+{
+  "scenarioId": "openapi20-inventory-detail",
+  "normalization": {
+    "logicalOperationId": "GetInventoryDetail",
+    "sourceRoutes": [
+      "/inventory/{sku}"
+    ],
+    "method": "GET",
+    "responseDto": "InventoryResponse"
+  },
+  "compatibility": {
+    "outcome": "hard-incompatibility",
+    "matchedTargetOperationId": null,
+    "obviousMappings": [],
+    "warnings": [],
+    "blockingReasons": [
+      "Target path /catalog/{sku} is not an obvious semantics-preserving match for /inventory/{sku}.",
+      "Target operation does not declare the 404 response documented by the ServiceStack Swagger document."
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "scenarioId": "openapi20-customer-search",
+  "normalization": {
+    "logicalOperationIds": [
+      "SearchCustomers_Get",
+      "SearchCustomers_Post"
+    ],
+    "sourceRoutes": [
+      "/customers/search"
+    ],
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "responseDto": "CustomerSearchResponse"
+  },
+  "compatibility": {
+    "outcome": "exact-match",
+    "matchedTargetOperationIds": [
+      "SearchCustomers_Get",
+      "SearchCustomers_Post"
+    ],
+    "obviousMappings": [],
+    "warnings": []
+  }
+}

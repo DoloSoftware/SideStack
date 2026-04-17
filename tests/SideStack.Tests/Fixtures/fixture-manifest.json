@@ -1,0 +1,141 @@
+{
+  "requiredCoverage": [
+    "swagger-1.2",
+    "openapi-2.0",
+    "target-openapi-3.0",
+    "multiple-routes",
+    "verb-specific-routes",
+    "unspecified-verb-expansion",
+    "path-parameters",
+    "query-parameters",
+    "body-parameters",
+    "form-parameters",
+    "header-parameters",
+    "requiredness",
+    "enum-allowable-values",
+    "schema-opt-in",
+    "schema-exclusion",
+    "type-shape-differences",
+    "camel-case-properties",
+    "lowercase-underscore-properties",
+    "api-response-metadata",
+    "explicit-overrides",
+    "exact-match",
+    "obvious-near-match",
+    "hard-incompatibility"
+  ],
+  "scenarios": [
+    {
+      "id": "swagger12-order-detail",
+      "title": "Swagger 1.2 order detail with route aliases and near-match naming differences",
+      "serviceStackVersionRange": "4.0.62-4.5.7",
+      "expectedCompatibilityOutcome": "obvious-near-match",
+      "covers": [
+        "swagger-1.2",
+        "target-openapi-3.0",
+        "multiple-routes",
+        "verb-specific-routes",
+        "path-parameters",
+        "query-parameters",
+        "requiredness",
+        "enum-allowable-values",
+        "type-shape-differences",
+        "lowercase-underscore-properties",
+        "api-response-metadata",
+        "obvious-near-match"
+      ],
+      "files": {
+        "resourceListing": "serviceStack/swagger12/order-detail/resource-listing.json",
+        "serviceStackApi": "serviceStack/swagger12/order-detail/orders.api.json",
+        "targetOpenApi": "targets/order-detail.openapi3.json",
+        "expectations": "expectations/order-detail.expectations.json"
+      }
+    },
+    {
+      "id": "swagger12-attachment-command",
+      "title": "Swagger 1.2 attachment command with body, form, header, and schema opt-in rules",
+      "serviceStackVersionRange": "4.0.62-4.5.7",
+      "expectedCompatibilityOutcome": "obvious-near-match",
+      "covers": [
+        "swagger-1.2",
+        "target-openapi-3.0",
+        "body-parameters",
+        "form-parameters",
+        "header-parameters",
+        "schema-opt-in",
+        "schema-exclusion",
+        "lowercase-underscore-properties",
+        "obvious-near-match"
+      ],
+      "files": {
+        "resourceListing": "serviceStack/swagger12/attachment-command/resource-listing.json",
+        "serviceStackApi": "serviceStack/swagger12/attachment-command/attachments.api.json",
+        "targetOpenApi": "targets/attachment-command.openapi3.json",
+        "expectations": "expectations/attachment-command.expectations.json"
+      }
+    },
+    {
+      "id": "openapi20-customer-search",
+      "title": "OpenAPI 2.0 customer search with verb expansion and exact target match",
+      "serviceStackVersionRange": "4.5.8-4.5.14",
+      "expectedCompatibilityOutcome": "exact-match",
+      "covers": [
+        "openapi-2.0",
+        "target-openapi-3.0",
+        "unspecified-verb-expansion",
+        "query-parameters",
+        "body-parameters",
+        "header-parameters",
+        "requiredness",
+        "camel-case-properties",
+        "api-response-metadata",
+        "exact-match"
+      ],
+      "files": {
+        "serviceStackOpenApi": "serviceStack/openapi20/customer-search/openapi.json",
+        "targetOpenApi": "targets/customer-search.openapi3.json",
+        "expectations": "expectations/customer-search.expectations.json"
+      }
+    },
+    {
+      "id": "openapi20-inventory-detail",
+      "title": "OpenAPI 2.0 inventory detail with incompatible downstream path and response coverage gap",
+      "serviceStackVersionRange": "4.5.8-4.5.14",
+      "expectedCompatibilityOutcome": "hard-incompatibility",
+      "covers": [
+        "openapi-2.0",
+        "target-openapi-3.0",
+        "path-parameters",
+        "camel-case-properties",
+        "api-response-metadata",
+        "hard-incompatibility"
+      ],
+      "files": {
+        "serviceStackOpenApi": "serviceStack/openapi20/inventory-detail/openapi.json",
+        "targetOpenApi": "targets/inventory-detail.openapi3.json",
+        "expectations": "expectations/inventory-detail.expectations.json"
+      }
+    },
+    {
+      "id": "openapi20-report-sync-override",
+      "title": "OpenAPI 2.0 report sync requiring explicit request and response property overrides",
+      "serviceStackVersionRange": "4.5.8-4.5.14",
+      "expectedCompatibilityOutcome": "obvious-near-match",
+      "covers": [
+        "openapi-2.0",
+        "target-openapi-3.0",
+        "query-parameters",
+        "body-parameters",
+        "camel-case-properties",
+        "explicit-overrides",
+        "obvious-near-match"
+      ],
+      "files": {
+        "serviceStackOpenApi": "serviceStack/openapi20/report-sync/openapi.json",
+        "targetOpenApi": "targets/report-sync.openapi3.json",
+        "expectations": "expectations/report-sync.expectations.json",
+        "overrides": "overrides/report-sync.overrides.json"
+      }
+    }
+  ]
+}

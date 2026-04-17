@@ -1,0 +1,139 @@
+{
+  "apiVersion": "1.0",
+  "swaggerVersion": "1.2",
+  "basePath": "https://legacy.example.test",
+  "resourcePath": "/orders",
+  "apis": [
+    {
+      "path": "/orders/{Id}",
+      "operations": [
+        {
+          "method": "GET",
+          "nickname": "GetOrderDetail",
+          "type": "OrderResponse",
+          "summary": "Returns one order",
+          "parameters": [
+            {
+              "name": "Id",
+              "paramType": "path",
+              "type": "int",
+              "required": true
+            },
+            {
+              "name": "include_lines",
+              "paramType": "query",
+              "type": "string",
+              "required": false,
+              "allowableValues": {
+                "valueType": "LIST",
+                "values": [
+                  "none",
+                  "summary",
+                  "full"
+                ]
+              }
+            }
+          ],
+          "responseMessages": [
+            {
+              "code": 200,
+              "message": "Order found"
+            },
+            {
+              "code": 404,
+              "message": "Order missing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/legacy-orders/{Id}",
+      "operations": [
+        {
+          "method": "GET",
+          "nickname": "GetOrderDetail",
+          "type": "OrderResponse",
+          "summary": "Returns one order through the legacy alias",
+          "parameters": [
+            {
+              "name": "Id",
+              "paramType": "path",
+              "type": "int",
+              "required": true
+            },
+            {
+              "name": "include_lines",
+              "paramType": "query",
+              "type": "string",
+              "required": false,
+              "allowableValues": {
+                "valueType": "LIST",
+                "values": [
+                  "none",
+                  "summary",
+                  "full"
+                ]
+              }
+            }
+          ],
+          "responseMessages": [
+            {
+              "code": 200,
+              "message": "Order found"
+            },
+            {
+              "code": 404,
+              "message": "Order missing"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "models": {
+    "OrderResponse": {
+      "id": "OrderResponse",
+      "properties": {
+        "result": {
+          "type": "OrderDto",
+          "required": true
+        },
+        "response_status": {
+          "type": "ResponseStatus",
+          "required": false
+        }
+      }
+    },
+    "OrderDto": {
+      "id": "OrderDto",
+      "properties": {
+        "id": {
+          "type": "int",
+          "required": true
+        },
+        "customer_name": {
+          "type": "string",
+          "required": true
+        },
+        "line_count": {
+          "type": "int",
+          "required": false
+        }
+      }
+    },
+    "ResponseStatus": {
+      "id": "ResponseStatus",
+      "properties": {
+        "error_code": {
+          "type": "string",
+          "required": false
+        },
+        "message": {
+          "type": "string",
+          "required": false
+        }
+      }
+    }
+  }
+}

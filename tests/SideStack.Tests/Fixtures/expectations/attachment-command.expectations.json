@@ -1,0 +1,48 @@
+{
+  "scenarioId": "swagger12-attachment-command",
+  "normalization": {
+    "logicalOperationId": "UploadAttachment",
+    "sourceRoutes": [
+      "/attachments"
+    ],
+    "method": "POST",
+    "parameters": [
+      {
+        "sourceName": "X-Tenant",
+        "location": "header",
+        "normalizedType": "string",
+        "required": true
+      },
+      {
+        "sourceName": "upload_mode",
+        "location": "form",
+        "normalizedType": "string",
+        "required": false
+      },
+      {
+        "sourceName": "request",
+        "location": "body",
+        "normalizedType": "AttachmentCommand",
+        "required": true
+      }
+    ],
+    "responseDto": "AttachmentResponse",
+    "excludedProperties": [
+      "internal_token",
+      "server_generated"
+    ]
+  },
+  "compatibility": {
+    "outcome": "obvious-near-match",
+    "matchedTargetOperationId": "Attachments_Upload",
+    "obviousMappings": [
+      "upload_mode -> uploadMode",
+      "file_name -> fileName",
+      "attachment_id -> attachmentId",
+      "form parameter upload_mode -> query parameter uploadMode"
+    ],
+    "warnings": [
+      "Schema opt-in/exclusion behavior is represented by missing properties, not by explicit Swagger metadata."
+    ]
+  }
+}

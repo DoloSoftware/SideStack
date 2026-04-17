@@ -1,0 +1,11 @@
+{
+  "apiVersion": "1.0",
+  "swaggerVersion": "1.2",
+  "basePath": "https://legacy.example.test",
+  "apis": [
+    {
+      "path": "/attachments",
+      "description": "Attachment upload operations"
+    }
+  ]
+}

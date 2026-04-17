@@ -1,0 +1,120 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Customer search",
+    "version": "1.0"
+  },
+  "basePath": "/",
+  "paths": {
+    "/customers/search": {
+      "get": {
+        "operationId": "SearchCustomers_Get",
+        "parameters": [
+          {
+            "name": "term",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "X-Tenant",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customers found",
+            "schema": {
+              "$ref": "#/definitions/CustomerSearchResponse"
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "SearchCustomers_Post",
+        "parameters": [
+          {
+            "name": "request",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SearchCustomers"
+            }
+          },
+          {
+            "name": "X-Tenant",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customers found",
+            "schema": {
+              "$ref": "#/definitions/CustomerSearchResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid search input"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "SearchCustomers": {
+      "type": "object",
+      "properties": {
+        "term": {
+          "type": "string"
+        },
+        "includeInactive": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "term"
+      ]
+    },
+    "CustomerSearchResponse": {
+      "type": "object",
+      "properties": {
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CustomerSummary"
+          }
+        },
+        "responseStatus": {
+          "$ref": "#/definitions/ResponseStatus"
+        }
+      }
+    },
+    "CustomerSummary": {
+      "type": "object",
+      "properties": {
+        "customerId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "displayName": {
+          "type": "string"
+        }
+      }
+    },
+    "ResponseStatus": {
+      "type": "object",
+      "properties": {
+        "errorCode": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
