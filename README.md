@@ -1,6 +1,8 @@
 # SideStack
 
-SideStack is a .NET 10 sidecar that preserves a ServiceStack-shaped HTTP contract while forwarding requests to a ServiceStack-free Web API.
+SideStack is a .NET 10 facade deployment that preserves a ServiceStack-shaped HTTP contract while forwarding requests to a ServiceStack-free Web API.
+
+It is intended to run as its own deployment so it can scale independently from the downstream Web API.
 
 ## What it does
 
@@ -25,6 +27,25 @@ SideStack currently provides the core facade foundation:
 - `GET /` - simple process/status summary
 
 Ingress is expected to strip `/sidecars/servicestack` before traffic reaches SideStack, so SideStack itself operates on root-relative paths.
+
+## Container image and CI
+
+The repo includes:
+
+- `Dockerfile` for building the production image
+- `.github/workflows/build-and-publish.yml` for CI/CD
+- `charts/sidestack` for deployment
+
+The GitHub Actions workflow:
+
+1. runs on `kubehaus-builders`
+2. restores and tests the solution
+3. lints the Helm chart
+4. publishes the image to GHCR on `main`, tags, and manual dispatch
+
+Published image:
+
+- `ghcr.io/dolosoftware/sidestack`
 
 ## Configuration
 
@@ -125,27 +146,50 @@ dotnet test SideStack.sln
 
 ## Kubernetes / Helm example
 
+Consumers should deploy SideStack as a separate deployment by using the Helm chart at `charts/sidestack`.
+
+The chart renders `templates/sidestack.yaml`, which includes:
+
+- a `Service`
+- a `Deployment`
+- health and readiness probes
+- `SideStack__...` environment variables derived from chart values
+
 Use either the downstream ingress/base URL or the Kubernetes service address.
 
 ```yaml
-env:
-  - name: SideStack__ServiceStackDocument__Url
-    value: http://legacy-api/swagger.json
-  - name: SideStack__TargetWebApiDocument__Url
-    value: http://modern-api/openapi/v1.json
-  - name: SideStack__Downstream__ServiceBaseUrl
-    value: http://modern-api.default.svc.cluster.local
-  - name: SideStack__Downstream__TimeoutSeconds
-    value: "100"
-  - name: SideStack__Overrides__0__LegacyOperationId
-    value: SyncReport
-  - name: SideStack__Overrides__0__TargetOperationId
-    value: Reports_Sync
-  - name: SideStack__Overrides__0__RequestParameterMappings__include_archived
-    value: historyMode
+replicaCount: 2
+
+image:
+  repository: ghcr.io/dolosoftware/sidestack
+  tag: latest
+
+sidestack:
+  serviceStackDocument:
+    url: http://legacy-api/swagger.json
+  targetWebApiDocument:
+    url: http://modern-api/openapi/v1.json
+  downstream:
+    serviceBaseUrl: http://modern-api.default.svc.cluster.local
+    timeoutSeconds: 100
+  overrides:
+    - legacyOperationId: SyncReport
+      targetOperationId: Reports_Sync
+      requestParameterMappings:
+        include_archived: historyMode
+      requestBodyPropertyMappings:
+        payload_name: displayLabel
+      responseBodyPropertyMappings:
+        order_total: grandTotal
 ```
 
-If ingress is used instead of the service address, set `SideStack__Downstream__IngressBaseUrl` instead.
+If ingress is used instead of the service address, set `sidestack.downstream.ingressBaseUrl` instead.
+
+Render or install the chart with:
+
+```powershell
+helm template sidestack charts/sidestack
+```
 
 ## Troubleshooting
 
@@ -174,4 +218,4 @@ This is expected when the downstream API returns an error and the legacy contrac
 
 - Fixture-driven tests cover Swagger 1.2, ServiceStack OpenAPI 2.0, and target OpenAPI 3.0 shapes.
 - The compatibility baseline currently covers exact matches, obvious near-matches, hard incompatibilities, and minimal explicit overrides for edge cases.
-- The sidecar is intentionally the compatibility boundary; the downstream Web API stays clean and ServiceStack-free.
+- SideStack is intentionally the compatibility boundary; the downstream Web API stays clean and ServiceStack-free.

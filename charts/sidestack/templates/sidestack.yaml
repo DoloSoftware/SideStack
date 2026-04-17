@@ -1,0 +1,116 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "sidestack.fullname" . }}
+  labels:
+    {{- include "sidestack.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  selector:
+    app.kubernetes.io/name: {{ include "sidestack.name" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: {{ .Values.service.targetPort }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "sidestack.fullname" . }}
+  labels:
+    {{- include "sidestack.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "sidestack.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "sidestack.name" . }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+      annotations:
+        {{- range $key, $value := .Values.podAnnotations }}
+        {{ $key }}: {{ $value | quote }}
+        {{- end }}
+    spec:
+      containers:
+        - name: sidestack
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.targetPort }}
+          env:
+            - name: ASPNETCORE_URLS
+              value: "http://+:{{ .Values.service.targetPort }}"
+            {{- if .Values.sidestack.serviceStackDocument.filePath }}
+            - name: SideStack__ServiceStackDocument__FilePath
+              value: {{ .Values.sidestack.serviceStackDocument.filePath | quote }}
+            {{- end }}
+            {{- if .Values.sidestack.serviceStackDocument.url }}
+            - name: SideStack__ServiceStackDocument__Url
+              value: {{ .Values.sidestack.serviceStackDocument.url | quote }}
+            {{- end }}
+            {{- if .Values.sidestack.targetWebApiDocument.filePath }}
+            - name: SideStack__TargetWebApiDocument__FilePath
+              value: {{ .Values.sidestack.targetWebApiDocument.filePath | quote }}
+            {{- end }}
+            {{- if .Values.sidestack.targetWebApiDocument.url }}
+            - name: SideStack__TargetWebApiDocument__Url
+              value: {{ .Values.sidestack.targetWebApiDocument.url | quote }}
+            {{- end }}
+            {{- if .Values.sidestack.downstream.ingressBaseUrl }}
+            - name: SideStack__Downstream__IngressBaseUrl
+              value: {{ .Values.sidestack.downstream.ingressBaseUrl | quote }}
+            {{- end }}
+            {{- if .Values.sidestack.downstream.serviceBaseUrl }}
+            - name: SideStack__Downstream__ServiceBaseUrl
+              value: {{ .Values.sidestack.downstream.serviceBaseUrl | quote }}
+            {{- end }}
+            - name: SideStack__Downstream__TimeoutSeconds
+              value: {{ .Values.sidestack.downstream.timeoutSeconds | quote }}
+            {{- range $index, $override := .Values.sidestack.overrides }}
+            - name: SideStack__Overrides__{{ $index }}__LegacyOperationId
+              value: {{ $override.legacyOperationId | quote }}
+            {{- if $override.targetOperationId }}
+            - name: SideStack__Overrides__{{ $index }}__TargetOperationId
+              value: {{ $override.targetOperationId | quote }}
+            {{- end }}
+            {{- range $key, $value := $override.requestParameterMappings }}
+            - name: SideStack__Overrides__{{ $index }}__RequestParameterMappings__{{ $key }}
+              value: {{ $value | quote }}
+            {{- end }}
+            {{- range $key, $value := $override.requestBodyPropertyMappings }}
+            - name: SideStack__Overrides__{{ $index }}__RequestBodyPropertyMappings__{{ $key }}
+              value: {{ $value | quote }}
+            {{- end }}
+            {{- range $key, $value := $override.responseBodyPropertyMappings }}
+            - name: SideStack__Overrides__{{ $index }}__ResponseBodyPropertyMappings__{{ $key }}
+              value: {{ $value | quote }}
+            {{- end }}
+            {{- end }}
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
