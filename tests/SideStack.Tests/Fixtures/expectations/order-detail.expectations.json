@@ -1,0 +1,41 @@
+{
+  "scenarioId": "swagger12-order-detail",
+  "normalization": {
+    "logicalOperationId": "GetOrderDetail",
+    "sourceRoutes": [
+      "/orders/{Id}",
+      "/legacy-orders/{Id}"
+    ],
+    "method": "GET",
+    "parameters": [
+      {
+        "sourceName": "Id",
+        "location": "path",
+        "normalizedType": "integer",
+        "normalizedFormat": "int32",
+        "required": true
+      },
+      {
+        "sourceName": "include_lines",
+        "location": "query",
+        "normalizedType": "string",
+        "required": false
+      }
+    ],
+    "responseDto": "OrderResponse",
+    "excludedProperties": []
+  },
+  "compatibility": {
+    "outcome": "obvious-near-match",
+    "matchedTargetOperationId": "Orders_GetDetail",
+    "obviousMappings": [
+      "Id -> id",
+      "include_lines -> includeLines",
+      "customer_name -> customerName",
+      "line_count -> lineCount"
+    ],
+    "warnings": [
+      "Legacy alias route /legacy-orders/{Id} must map to the canonical /orders/{id} target route."
+    ]
+  }
+}

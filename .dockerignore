@@ -1,0 +1,10 @@
+.git
+.github
+**/bin
+**/obj
+tests/**/TestResults
+.vs
+.idea
+README.md
+features.md
+plan-checklist.md

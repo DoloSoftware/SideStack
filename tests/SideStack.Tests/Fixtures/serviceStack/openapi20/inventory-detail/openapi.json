@@ -1,0 +1,70 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Inventory detail",
+    "version": "1.0"
+  },
+  "basePath": "/",
+  "paths": {
+    "/inventory/{sku}": {
+      "get": {
+        "operationId": "GetInventoryDetail",
+        "parameters": [
+          {
+            "name": "sku",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Inventory item found",
+            "schema": {
+              "$ref": "#/definitions/InventoryResponse"
+            }
+          },
+          "404": {
+            "description": "Inventory item missing"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "InventoryResponse": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "$ref": "#/definitions/InventoryItem"
+        },
+        "responseStatus": {
+          "$ref": "#/definitions/ResponseStatus"
+        }
+      }
+    },
+    "InventoryItem": {
+      "type": "object",
+      "properties": {
+        "sku": {
+          "type": "string"
+        },
+        "availableQty": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "ResponseStatus": {
+      "type": "object",
+      "properties": {
+        "errorCode": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

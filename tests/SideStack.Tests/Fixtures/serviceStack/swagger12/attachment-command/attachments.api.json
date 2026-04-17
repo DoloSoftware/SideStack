@@ -1,0 +1,100 @@
+{
+  "apiVersion": "1.0",
+  "swaggerVersion": "1.2",
+  "basePath": "https://legacy.example.test",
+  "resourcePath": "/attachments",
+  "apis": [
+    {
+      "path": "/attachments",
+      "operations": [
+        {
+          "method": "POST",
+          "nickname": "UploadAttachment",
+          "type": "AttachmentResponse",
+          "summary": "Uploads a new attachment",
+          "parameters": [
+            {
+              "name": "X-Tenant",
+              "paramType": "header",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "upload_mode",
+              "paramType": "form",
+              "type": "string",
+              "required": false,
+              "allowableValues": {
+                "valueType": "LIST",
+                "values": [
+                  "replace",
+                  "append"
+                ]
+              }
+            },
+            {
+              "name": "request",
+              "paramType": "body",
+              "type": "AttachmentCommand",
+              "required": true
+            }
+          ],
+          "responseMessages": [
+            {
+              "code": 202,
+              "message": "Attachment accepted"
+            },
+            {
+              "code": 400,
+              "message": "Validation failed"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "models": {
+    "AttachmentCommand": {
+      "id": "AttachmentCommand",
+      "properties": {
+        "file_name": {
+          "type": "string",
+          "required": true
+        },
+        "tags": {
+          "type": "Array",
+          "items": {
+            "type": "string"
+          },
+          "required": false
+        }
+      }
+    },
+    "AttachmentResponse": {
+      "id": "AttachmentResponse",
+      "properties": {
+        "attachment_id": {
+          "type": "string",
+          "required": true
+        },
+        "response_status": {
+          "type": "ResponseStatus",
+          "required": false
+        }
+      }
+    },
+    "ResponseStatus": {
+      "id": "ResponseStatus",
+      "properties": {
+        "error_code": {
+          "type": "string",
+          "required": false
+        },
+        "message": {
+          "type": "string",
+          "required": false
+        }
+      }
+    }
+  }
+}

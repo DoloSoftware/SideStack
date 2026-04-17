@@ -1,0 +1,17 @@
+{
+  "operations": [
+    {
+      "legacyOperationId": "SyncReport",
+      "targetOperationId": "Reports_Sync",
+      "requestParameterMappings": {
+        "include_archived": "historyMode"
+      },
+      "requestBodyPropertyMappings": {
+        "payload_name": "displayLabel"
+      },
+      "responseBodyPropertyMappings": {
+        "order_total": "grandTotal"
+      }
+    }
+  ]
+}

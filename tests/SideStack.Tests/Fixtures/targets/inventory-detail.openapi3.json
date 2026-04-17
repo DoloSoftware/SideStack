@@ -1,0 +1,60 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Inventory facade target",
+    "version": "1.0"
+  },
+  "paths": {
+    "/catalog/{sku}": {
+      "get": {
+        "operationId": "Catalog_GetDetail",
+        "parameters": [
+          {
+            "name": "sku",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Inventory item found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogInventoryEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CatalogInventoryEnvelope": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/CatalogInventoryItem"
+          }
+        }
+      },
+      "CatalogInventoryItem": {
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string"
+          },
+          "availableQuantity": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      }
+    }
+  }
+}

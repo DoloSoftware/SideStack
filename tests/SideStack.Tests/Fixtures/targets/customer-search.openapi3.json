@@ -1,0 +1,123 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Customers facade target",
+    "version": "1.0"
+  },
+  "paths": {
+    "/customers/search": {
+      "get": {
+        "operationId": "SearchCustomers_Get",
+        "parameters": [
+          {
+            "name": "term",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Tenant",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customers found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerSearchResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "SearchCustomers_Post",
+        "parameters": [
+          {
+            "name": "X-Tenant",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchCustomers"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Customers found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerSearchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid search input"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SearchCustomers": {
+        "type": "object",
+        "properties": {
+          "term": {
+            "type": "string"
+          },
+          "includeInactive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "term"
+        ]
+      },
+      "CustomerSearchResponse": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerSummary"
+            }
+          }
+        }
+      },
+      "CustomerSummary": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "displayName": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
