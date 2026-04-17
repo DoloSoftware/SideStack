@@ -1,6 +1,6 @@
 apiVersion: v2
 name: sidestack
-description: Independently scalable ServiceStack facade deployment for modern Web APIs
+description: Helm chart for running the SideStack facade as a standalone deployment
 type: application
 version: 0.1.0
 appVersion: "0.1.0"

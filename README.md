@@ -1,8 +1,11 @@
 # SideStack
 
-SideStack is a .NET 10 facade deployment that preserves a ServiceStack-shaped HTTP contract while forwarding requests to a ServiceStack-free Web API.
+SideStack is a .NET 10 facade that preserves a ServiceStack-shaped HTTP contract while forwarding requests to a ServiceStack-free Web API.
 
-It is intended to run as its own deployment so it can scale independently from the downstream Web API.
+The container image is flexible enough to run either:
+
+- as its own deployment when independent scaling and rollout are useful
+- as a sidecar in an existing pod when tight co-location with the downstream app is more convenient
 
 ## What it does
 
@@ -144,9 +147,11 @@ Run tests:
 dotnet test SideStack.sln
 ```
 
-## Kubernetes / Helm example
+## Kubernetes deployment modes
 
-Consumers should deploy SideStack as a separate deployment by using the Helm chart at `charts/sidestack`.
+### Standalone deployment via Helm
+
+Use the Helm chart at `charts/sidestack` when SideStack should run as its own deployment.
 
 The chart renders `templates/sidestack.yaml`, which includes:
 
@@ -190,6 +195,56 @@ Render or install the chart with:
 ```powershell
 helm template sidestack charts/sidestack
 ```
+
+This is the recommended path when you want:
+
+- independent scaling
+- separate rollout and rollback behavior
+- a dedicated Service for routing traffic to SideStack
+
+### Sidecar deployment in an existing pod
+
+When SideStack should live alongside an existing application container, add it as another container in that workload's `Deployment` or `StatefulSet`.
+
+Typical sidecar responsibilities are:
+
+- listen on its own port
+- load its documents from URLs or shared files
+- forward to the sibling app over `localhost` or another in-pod address
+
+Example sidecar container snippet:
+
+```yaml
+- name: sidestack
+  image: ghcr.io/dolosoftware/sidestack:latest
+  imagePullPolicy: IfNotPresent
+  ports:
+    - name: sidestack-http
+      containerPort: 8080
+  env:
+    - name: ASPNETCORE_URLS
+      value: http://+:8080
+    - name: SideStack__ServiceStackDocument__Url
+      value: http://legacy-api/swagger.json
+    - name: SideStack__TargetWebApiDocument__Url
+      value: http://127.0.0.1:5000/openapi/v1.json
+    - name: SideStack__Downstream__ServiceBaseUrl
+      value: http://127.0.0.1:5000
+    - name: SideStack__Downstream__TimeoutSeconds
+      value: "100"
+  livenessProbe:
+    httpGet:
+      path: /healthz
+      port: sidestack-http
+  readinessProbe:
+    httpGet:
+      path: /readyz
+      port: sidestack-http
+```
+
+If you use file-based documents in sidecar mode, mount the same volume into both containers and set `SideStack__ServiceStackDocument__FilePath` and `SideStack__TargetWebApiDocument__FilePath` accordingly.
+
+The current Helm chart is intentionally focused on the standalone deployment path. For sidecar usage, treat the image configuration above as the integration contract inside your existing workload manifest.
 
 ## Troubleshooting
 
