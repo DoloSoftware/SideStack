@@ -23,17 +23,11 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Configure .NET install location
-        shell: pwsh
-        run: |
-          $dotnetDir = Join-Path $env:RUNNER_TEMP 'dotnet'
-          New-Item -ItemType Directory -Force -Path $dotnetDir | Out-Null
-          "DOTNET_INSTALL_DIR=$dotnetDir" >> $env:GITHUB_ENV
-          "DOTNET_ROOT=$dotnetDir" >> $env:GITHUB_ENV
-
-          
       - name: Set up .NET 10
         uses: actions/setup-dotnet@v4
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+          DOTNET_ROOT: ${{ runner.temp }}/dotnet
         with:
           dotnet-version: 10.0.x
 
