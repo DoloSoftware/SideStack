@@ -35,6 +35,14 @@ app.MapGet("/readyz", (CompatibilityStartupState startupState) =>
         : Results.Json(summary, statusCode: StatusCodes.Status503ServiceUnavailable);
 });
 
+app.MapGet("/diagnostics/compatibility", (CompatibilityStartupState startupState) =>
+{
+    var report = startupState.GetDiagnosticsReport();
+    return report.HasCompletedInitialization
+        ? Results.Ok(report)
+        : Results.Json(report, statusCode: StatusCodes.Status503ServiceUnavailable);
+});
+
 app.MapGet("/", (CompatibilityStartupState startupState) => Results.Ok(new
 {
     name = "SideStack",

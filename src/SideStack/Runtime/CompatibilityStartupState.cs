@@ -49,6 +49,30 @@ public sealed class CompatibilityStartupState
         }
     }
 
+    public CompatibilityDiagnosticsReport GetDiagnosticsReport()
+    {
+        lock (sync)
+        {
+            if (!summary.HasCompletedInitialization)
+            {
+                return CompatibilityDiagnosticsReport.NotStarted;
+            }
+
+            var analysis = cache?.Analysis;
+            if (analysis is null)
+            {
+                return new CompatibilityDiagnosticsReport(
+                    IsReady: false,
+                    HasCompletedInitialization: true,
+                    InitializationError: summary.InitializationError,
+                    Summary: new CompatibilityDiagnosticsSummary(0, 0, 0, 0),
+                    Operations: []);
+            }
+
+            return CompatibilityDiagnosticsReport.FromAnalysis(analysis, summary.IsReady, summary.InitializationError);
+        }
+    }
+
     public void MarkReady(ApiMappingCache mappingCache)
     {
         ArgumentNullException.ThrowIfNull(mappingCache);
