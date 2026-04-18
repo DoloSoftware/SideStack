@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Options;
 using SideStack.Configuration;
 using SideStack.Contracts;
 using SideStack.Runtime;
@@ -6,7 +7,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
 builder.Services.AddOptions<SideStackOptions>()
-    .BindConfiguration(SideStackOptions.SectionName);
+    .BindConfiguration(SideStackOptions.SectionName)
+    .ValidateOnStart();
+builder.Services.AddSingleton<IValidateOptions<SideStackOptions>, SideStackOptionsValidator>();
 builder.Services.AddHttpClient();
 builder.Services.AddSingleton<CompatibilityStartupState>();
 builder.Services.AddSingleton<IApiDocumentSourceReader, ApiDocumentSourceReader>();

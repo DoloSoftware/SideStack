@@ -18,8 +18,6 @@ public sealed class CompatibilityBootstrapper(
 
         try
         {
-            ValidateOptions(options.Value);
-
             using var legacyDocument = await documentSourceReader.ReadAsync(options.Value.ServiceStackDocument, cancellationToken);
             using var targetDocument = await documentSourceReader.ReadAsync(options.Value.TargetWebApiDocument, cancellationToken);
 
@@ -58,20 +56,6 @@ public sealed class CompatibilityBootstrapper(
             SideStackTelemetry.InitializationFailureCounter.Add(1);
             activity?.SetStatus(ActivityStatusCode.Error, exception.Message);
             startupState.MarkFailure(exception.Message);
-        }
-    }
-
-    private static void ValidateOptions(SideStackOptions options)
-    {
-        ValidateDocumentSource(options.ServiceStackDocument, "ServiceStackDocument");
-        ValidateDocumentSource(options.TargetWebApiDocument, "TargetWebApiDocument");
-    }
-
-    private static void ValidateDocumentSource(ApiDocumentSourceOptions source, string name)
-    {
-        if (string.IsNullOrWhiteSpace(source.FilePath) && string.IsNullOrWhiteSpace(source.Url))
-        {
-            throw new InvalidOperationException($"{name} must define either FilePath or Url.");
         }
     }
 
